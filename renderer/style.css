@@ -1,0 +1,95 @@
+body {
+  background: #1e1e1e;
+  color: white;
+  font-family: Arial;
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+h1 {
+  font-size: 48px;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.buttons {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+button {
+  font-size: 24px;
+  padding: 15px 30px;
+  margin: 10px;
+  cursor: pointer;
+}
+
+button.connect {
+  background: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+button.disconnect {
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+.ip-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+
+  margin-bottom: 40px;
+}
+
+#copyBtn {
+  width: 60px;
+  height: 60px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 28px;
+  line-height: 1;
+
+  border: none;
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+#copyBtn:hover {
+  transform: scale(1.08);
+  background: #dcdcdc;
+}
+
+#console {
+  background: black;
+  color: white;
+  padding: 15px;
+
+  flex: 1;
+
+  overflow-y: auto;
+  white-space: pre-wrap;
+  font-family: Consolas;
+  border-radius: 10px;
+}
