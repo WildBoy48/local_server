@@ -127,8 +127,10 @@ let gameClient = null;
 let latestStats = null;
 
 wss.on('connection', (ws, req) => {
-  // Unity identifies itself by sending { "client": "unity" } as the first message.
-  // Angular clients connect and just listen (they never send messages).
+  // Client identification:
+  // - Unity identifies as { "client": "unity" } — this is the command recipient
+  // - Stats reporter identifies as { "client": "stats_reporter" } — sends stats only
+  // - Angular viewers connect without identification — they listen and send commands
   let identified = false;
 
   ws.on('message', (raw) => {
@@ -143,6 +145,7 @@ wss.on('connection', (ws, req) => {
     if (!identified) {
       identified = true;
       if (msg.client === 'unity') {
+        // This is WaitingLobbyManager — the command recipient
         gameClient = ws;
         console.log('Unity game connected');
         // Notify all Angular viewers that Unity is now connected
@@ -151,8 +154,17 @@ wss.on('connection', (ws, req) => {
           if (viewer.readyState === viewer.OPEN) viewer.send(notify);
         }
         return;
+      } else if (msg.client === 'stats_reporter') {
+        // This is GameStatsReporter — treat it as a viewer (stats-only)
+        viewerClients.add(ws);
+        console.log('Stats reporter connected');
+        // Send current connection state to stats reporter
+        if (gameClient && gameClient.readyState === gameClient.OPEN) {
+          ws.send(JSON.stringify({ type: 'unity_connected' }));
+        }
+        return;
       } else {
-        // Angular viewer
+        // Angular viewer (no client field)
         viewerClients.add(ws);
         // If Unity is already connected, tell this viewer immediately
         if (gameClient && gameClient.readyState === gameClient.OPEN) {
@@ -181,12 +193,23 @@ wss.on('connection', (ws, req) => {
         }
       }
     } else if (viewerClients.has(ws)) {
-      // Angular viewer → forward command to Unity
+
+      if (msg.type === 'stats') {
+
+        latestStats = msg;
+
+        const payload = JSON.stringify(msg);
+
+        for (const viewer of viewerClients) {
+          if (viewer !== ws && viewer.readyState === viewer.OPEN) {
+            viewer.send(payload);
+          }
+        }
+        return;
+      }
+
       if (gameClient && gameClient.readyState === gameClient.OPEN) {
         gameClient.send(JSON.stringify(msg));
-        console.log('[WS] Command forwarded to Unity:', msg.type);
-      } else {
-        console.log('[WS] Angular command received but Unity is not connected:', msg.type);
       }
     }
   });
@@ -205,6 +228,7 @@ wss.on('connection', (ws, req) => {
       }
     } else {
       viewerClients.delete(ws);
+      console.log('Viewer/stats client disconnected');
     }
   });
 
